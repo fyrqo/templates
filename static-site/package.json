@@ -1,0 +1,19 @@
+{
+  "name": "static-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "fyrqo dev",
+    "build": "fyrqo build",
+    "preview": "fyrqo preview",
+    "typecheck": "fyrqo sync && tsc --noEmit"
+  },
+  "dependencies": {
+    "fyrqo": "^0.1.0",
+    "@fyrqo/adapter-static": "^0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/bun": "^1.4.5"
+  }
+}

@@ -1,0 +1,76 @@
+name: CI
+
+# Each starter installs, type-checks and builds. Until the first npm release of Fyrqo they build
+# against the core repo's `main` (scripts/link-core.ts); after it, set FYRQO_FROM to `npm`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FYRQO_FROM: core
+
+jobs:
+  starters:
+    name: ${{ matrix.template }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [bun-app, static-site, rust-app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - if: matrix.template == 'rust-app'
+        uses: dtolnay/rust-toolchain@stable
+      - if: matrix.template == 'rust-app'
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-directories: ~/.cache/fyrqo/cargo-target
+      - name: Check out the core repo
+        if: env.FYRQO_FROM == 'core'
+        uses: actions/checkout@v4
+        with:
+          repository: fyrqo/fyrqo
+          path: .core
+      - name: Install (Fyrqo from the core repo)
+        if: env.FYRQO_FROM == 'core'
+        run: |
+          (cd .core && bun install --frozen-lockfile)
+          bun scripts/link-core.ts ${{ matrix.template }} .core
+      - name: Install (Fyrqo from npm)
+        if: env.FYRQO_FROM == 'npm'
+        run: bun install
+        working-directory: ${{ matrix.template }}
+      - run: bun run typecheck
+        working-directory: ${{ matrix.template }}
+      - run: bun run build
+        working-directory: ${{ matrix.template }}
+
+  in-sync:
+    name: Same as create-fyrqo on core main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/checkout@v4
+        with:
+          repository: fyrqo/fyrqo
+          path: .core
+      - run: cd .core && bun install --frozen-lockfile
+      # Fails when create-fyrqo changed: run `bun scripts/export-templates.ts ../templates` in the core repo.
+      - run: bun .core/scripts/export-templates.ts . --check
