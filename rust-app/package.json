@@ -9,8 +9,8 @@
     "typecheck": "fyrqo sync && tsc --noEmit"
   },
   "dependencies": {
-    "fyrqo": "^0.1.0",
-    "@fyrqo/adapter-rust": "^0.1.0"
+    "fyrqo": "^0.1.2",
+    "@fyrqo/adapter-rust": "^0.1.2"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
