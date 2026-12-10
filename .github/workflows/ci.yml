@@ -1,7 +1,7 @@
 name: CI
 
-# Each starter installs, type-checks and builds. Until the first npm release of Fyrqo they build
-# against the core repo's `main` (scripts/link-core.ts); after it, set FYRQO_FROM to `npm`.
+# Each starter installs, type-checks and builds against the Fyrqo release on npm, as `bun create fyrqo` makes it.
+# FYRQO_FROM=core builds against the core repo's `main` instead (scripts/link-core.ts), to try an unreleased change.
 on:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  FYRQO_FROM: core
+  FYRQO_FROM: npm
 
 jobs:
   starters:

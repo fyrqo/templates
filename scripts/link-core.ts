@@ -17,7 +17,8 @@ if (!templateArg || !coreArg) {
 }
 const template = resolve(templateArg)
 const core = resolve(coreArg)
-if (!existsSync(join(core, 'packages', 'cli', 'package.json'))) {
+// packages/fyrqo since RFC 0010 (one package); packages/cli before it.
+if (!['fyrqo', 'cli'].some((d) => existsSync(join(core, 'packages', d, 'package.json')))) {
   console.error(`link-core: ${core} is not a checkout of fyrqo/fyrqo`)
   process.exit(1)
 }
