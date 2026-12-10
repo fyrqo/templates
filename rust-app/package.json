@@ -9,7 +9,7 @@
     "typecheck": "fyrqo sync && tsc --noEmit"
   },
   "dependencies": {
-    "fyrqo": "^0.7.1"
+    "fyrqo": "^0.8.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
