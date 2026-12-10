@@ -24,10 +24,6 @@ jobs:
   starters:
     name: ${{ matrix.template }}
     runs-on: ubuntu-latest
-    env:
-      # The Rust starter needs the fyrqo crates, which are not on crates.io yet: it builds against the core repo
-      # (whose CLI finds the crates in the checkout) until they are.
-      FYRQO_FROM: ${{ matrix.template == 'rust-app' && 'core' || 'npm' }}
     strategy:
       fail-fast: false
       matrix:
