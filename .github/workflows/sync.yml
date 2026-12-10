@@ -1,0 +1,61 @@
+name: Follow create-fyrqo releases
+
+# The starters here are what the latest released create-fyrqo writes. Every day (or by hand), this exports them from
+# that release's tag in fyrqo/fyrqo and, when they differ, opens or updates a pull request with the change.
+# CI's in-sync job checks the same thing, so a release nobody synced shows as a failing scheduled run too.
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write # the sync branch
+  pull-requests: write # its pull request
+  actions: write # starting CI on it: pushes made with GITHUB_TOKEN start no workflows
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Latest create-fyrqo release
+        id: release
+        run: |
+          tag=$(git ls-remote --tags --refs https://github.com/fyrqo/fyrqo.git 'create-fyrqo@*' \
+            | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          [ -n "$tag" ] || { echo "no create-fyrqo release tag found"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#create-fyrqo@}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: fyrqo/fyrqo
+          ref: ${{ steps.release.outputs.tag }}
+          path: .core
+      - run: cd .core && bun install --frozen-lockfile
+      - run: bun .core/scripts/export-templates.ts .
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          rm -rf .core
+          if [ -z "$(git status --porcelain)" ]; then echo "Already the same as create-fyrqo $VERSION."; exit 0; fi
+          branch="sync/create-fyrqo-$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$branch"
+          git add -A
+          git commit -q -m "chore: starters from create-fyrqo $VERSION"
+          git push -f origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --json number --jq '.[0].number')" ]; then
+            gh pr create --base main --head "$branch" --title "chore: starters from create-fyrqo $VERSION" \
+              --body "What \`bun create fyrqo\` writes since create-fyrqo $VERSION, exported from the \`create-fyrqo@$VERSION\` tag of fyrqo/fyrqo by the sync workflow."
+          fi
+          gh workflow run ci.yml --ref "$branch"
