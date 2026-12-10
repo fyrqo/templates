@@ -60,17 +60,25 @@ jobs:
         working-directory: ${{ matrix.template }}
 
   in-sync:
-    name: Same as create-fyrqo on core main
+    name: Same as the latest create-fyrqo release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - name: Latest create-fyrqo release
+        id: release
+        run: |
+          tag=$(git ls-remote --tags --refs https://github.com/fyrqo/fyrqo.git 'create-fyrqo@*' \
+            | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          [ -n "$tag" ] || { echo "no create-fyrqo release tag found"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: fyrqo/fyrqo
+          ref: ${{ steps.release.outputs.tag }}
           path: .core
       - run: cd .core && bun install --frozen-lockfile
-      # Fails when create-fyrqo changed: run `bun scripts/export-templates.ts ../templates` in the core repo.
+      # Fails after a create-fyrqo release until the sync workflow's pull request (sync.yml) is merged.
       - run: bun .core/scripts/export-templates.ts . --check
