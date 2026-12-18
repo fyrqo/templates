@@ -32,15 +32,31 @@ for (const f of new Bun.Glob('packages/**/package.json').scanSync(core)) {
   const m = JSON.parse(readFileSync(join(core, f), 'utf8')) as { name: string; private?: boolean }
   if (!m.private) dirs.set(m.name, join(core, f, '..'))
 }
-const file = join(template, 'package.json')
-const pkg = JSON.parse(readFileSync(file, 'utf8')) as { dependencies: Record<string, string> }
-for (const name of Object.keys(pkg.dependencies)) {
-  if (name !== 'fyrqo' && !name.startsWith('@fyrqo/')) continue
-  const dir = dirs.get(name)
-  if (!dir) throw new Error(`link-core: ${name} is not in ${core}`)
-  run(['bun', 'link'], dir)
-  pkg.dependencies[name] = `link:${name}`
+interface Manifest {
+  dependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
 }
-writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`)
+
+const linked = new Set<string>()
+const workspaces = new Bun.Glob('{apps,packages}/*/package.json').scanSync(template)
+for (const path of ['package.json', ...workspaces]) {
+  const file = join(template, path)
+  const pkg: Manifest = JSON.parse(readFileSync(file, 'utf8'))
+  let changed = false
+  for (const deps of [pkg.dependencies, pkg.devDependencies]) {
+    if (!deps) continue
+    for (const name of Object.keys(deps)) {
+      if (name !== 'fyrqo' && !name.startsWith('@fyrqo/')) continue
+      const dir = dirs.get(name)
+      if (!dir) throw new Error(`link-core: ${name} is not in ${core}`)
+      if (!linked.has(name)) run(['bun', 'link'], dir)
+      linked.add(name)
+      deps[name] = `link:${name}`
+      changed = true
+    }
+  }
+  if (changed) writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`)
+}
+if (!linked.size) throw new Error(`link-core: no Fyrqo dependency in ${templateArg}`)
 run(['bun', 'install'], template)
 console.log(`${templateArg}: linked to ${core}`)

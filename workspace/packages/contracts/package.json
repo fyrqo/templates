@@ -1,0 +1,17 @@
+{
+  "name": "@workspace/contracts",
+  "private": true,
+  "type": "module",
+  "fyrqo": {
+    "contracts": true
+  },
+  "exports": {
+    "./*.ts": {
+      "types": "./.fyrqo/types/*.d.ts",
+      "default": "./src/*.ts"
+    }
+  },
+  "dependencies": {
+    "fyrqo": "^0.18.0"
+  }
+}

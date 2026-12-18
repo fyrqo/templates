@@ -8,6 +8,8 @@ https://www.fyrqo.com/llms.txt (index) and https://www.fyrqo.com/llms-full.txt (
 
 ## This app
 
+- single, app-api. Use contracts for API types (fyrqo).
+- API example at /api/hello in dev.
 - Adapter: Bun server (`fyrqo/adapters/bun`, the default). `bun run build` writes `dist/index.js`; run it with `bun dist/index.js`.
 - Backend: TypeScript (`backend.runtime` `ts`, the default).
 
@@ -28,6 +30,8 @@ bun run dev        # dev server, http://localhost:3977 (or the next free port), 
 bun run build      # production build: bundles, size budgets, then the adapter
 bun run preview    # serve the production build (port 3978 by default)
 bun run typecheck  # fyrqo sync && tsc --noEmit
+bun run lint       # Biome checks the TypeScript files
+bun run test       # in-process tests
 ```
 
 ## Layout

@@ -1,8 +1,8 @@
-import { greet, stats } from 'rust:rust_app_server'
-import { json, type RequestContext } from 'fyrqo/server'
+import { implement } from 'fyrqo/openapi'
+import { greet } from 'rust:rust_app_server'
+import { json } from 'fyrqo/server'
+import { GETContract, POSTContract } from "../../../contracts/api/hello/contract"
 
-/** GET /api/hello?name=Ada: TS in dev, compiled to Rust by `fyrqo build`. */
-export async function GET(ctx: RequestContext) {
-  const name = ctx.url.searchParams.get('name') ?? ''
-  return json({ message: await greet(name), stats: await stats(name) })
-}
+export const GET = implement(GETContract, async () => json({ message: await greet('world') }))
+
+export const POST = implement(POSTContract, async (_ctx, { body }) => json(body))

@@ -12,4 +12,5 @@ export default defineConfig({
   adapter: rustAdapter(),
   // Dev runs the TS; `fyrqo build` compiles pages, loaders and endpoints to Rust.
   backend: { runtime: 'rust' },
+  create: {"types":"contracts","schema":"fyrqo","apiDir":"api"},
 })
