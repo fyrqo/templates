@@ -1,0 +1,23 @@
+{
+  "name": "workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "sync": "fyrqo sync --workspace",
+    "dev": "bun run --parallel --filter \"./apps/*\" dev",
+    "typecheck": "bun run sync && bun run --cwd apps/api typecheck && bun run --cwd apps/web typecheck",
+    "lint": "bun run --cwd apps/api lint && bun run --cwd apps/web lint && biome lint packages/contracts/src",
+    "test": "bun run sync && bun run --cwd apps/api test && bun run --cwd apps/web test",
+    "build": "bun run sync && bun run --cwd apps/api build && bun run --cwd apps/web build"
+  },
+  "devDependencies": {
+    "fyrqo": "^0.18.0",
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^7.0.2",
+    "@types/bun": "^1.4.5"
+  }
+}

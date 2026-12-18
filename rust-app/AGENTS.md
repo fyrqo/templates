@@ -8,9 +8,11 @@ https://www.fyrqo.com/llms.txt (index) and https://www.fyrqo.com/llms-full.txt (
 
 ## This app
 
+- single, app-api. Use contracts for API types (fyrqo).
+- API example at /api/hello in dev.
 - Adapter: Rust (`fyrqo/adapters/rust`). `bun run build` writes one native binary, `dist/server/app`, plus a `Dockerfile`.
 - Backend: Rust (`backend: { runtime: 'rust' }`). You still write TypeScript: `bun run dev` runs it on Bun, and `bun run build` compiles pages, layouts, loaders, actions and endpoints to Rust (needs cargo). Server-side code must stay portable (see below).
-- `server/` is a Rust crate. Functions marked `#[fyrqo::export]` in `server/src/lib.rs` are imported in TS from `'rust:rust_app_server'` (types: `.fyrqo/types/rust.d.ts`, written by `fyrqo sync`). See `src/routes/api/hello/+server.ts`.
+- `server/` is a Rust crate. Functions marked `#[fyrqo::export]` in `server/src/lib.rs` are imported in TS from `'rust:rust_app_server'` (types: `.fyrqo/types/rust.d.ts`, written by `fyrqo sync`).
 
 <!-- fyrqo -->
 ## Inspect this app first
@@ -29,6 +31,8 @@ bun run dev        # dev server, http://localhost:3977 (or the next free port), 
 bun run build      # production build: bundles, size budgets, then the adapter
 bun run preview    # serve the production build (port 3978 by default)
 bun run typecheck  # fyrqo sync && tsc --noEmit
+bun run lint       # Biome checks the TypeScript files
+bun run test       # in-process tests
 ```
 
 ## Layout

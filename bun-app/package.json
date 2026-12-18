@@ -6,12 +6,16 @@
     "dev": "fyrqo dev",
     "build": "fyrqo build",
     "preview": "fyrqo preview",
-    "typecheck": "fyrqo sync && tsc --noEmit"
+    "sync": "fyrqo sync",
+    "typecheck": "fyrqo sync && tsc --noEmit",
+    "test": "fyrqo sync && bun test",
+    "lint": "biome lint ."
   },
   "dependencies": {
-    "fyrqo": "^0.17.5"
+    "fyrqo": "^0.18.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "typescript": "^7.0.2",
     "@types/bun": "^1.4.5"
   }

@@ -1,0 +1,6 @@
+node_modules
+dist
+.fyrqo
+target
+.env*
+!.env.example
