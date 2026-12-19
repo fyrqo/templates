@@ -12,7 +12,7 @@
     "lint": "biome lint ."
   },
   "dependencies": {
-    "fyrqo": "^0.20.0",
+    "fyrqo": "^0.20.1",
     "@workspace/contracts": "workspace:*"
   },
   "devDependencies": {
