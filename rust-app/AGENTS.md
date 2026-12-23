@@ -39,7 +39,7 @@ bun run test       # in-process tests
 
 - `src/routes/`: routes. `src/components/`: any `.tsx`. `src/stores/`: `defineStore` stores.
 - `src/app.css`: global CSS, bundled automatically. Other CSS: `import './x.css'` from a component.
-- `src/hooks.ts` (optional): `export const handle: Handle` middleware for every request.
+- `src/hooks.ts` (optional): `export const handle: Handle` middleware for every request. It shares data and changes responses.
 - `public/`: copied as-is. `fyrqo.config.ts`: `defineConfig` from `fyrqo/config` (adapter, `app.head`, budgets, `portable`, …).
 - `.fyrqo/` and `dist/` are generated: never edit them.
 
@@ -48,7 +48,7 @@ Route files in a folder under `src/routes` (`blog/[slug]`, `docs/[...path]`, `[[
 | File | Purpose |
 | --- | --- |
 | `+page.tsx` | Page. Exports `default` (receives `{ data, params, url, form }`), and optionally `loader`, `action`, `head`, `prerender`, `revalidate`, `ssr`, `cache` |
-| `+layout.tsx` | Wraps pages below it: `export default function Layout(props: LayoutProps<'/'>)` renders `{props.children}`; may export `loader` and `head` |
+| `+layout.tsx` | Wraps pages below it: `export default function Layout(props: LayoutProps<'/'>)` renders `{props.children}`; may export `loader`, `head` and `guard` |
 | `+server.ts` | Endpoint: `export const GET = (ctx: RequestContext<'/api/x'>) => json(…)`; also `POST`, `PUT`, … |
 | `+error.tsx` | Error page for this folder and below; receives `ErrorProps` (`status`, `message`) |
 | `+404.tsx` | Not-found page for this folder and below |
@@ -59,6 +59,7 @@ Route files in a folder under `src/routes` (`blog/[slug]`, `docs/[...path]`, `[[
 - Types take the route id (the folder path without groups): `loader(ctx: RequestContext<'/blog/[slug]'>)` runs on the server; the page gets its result as `data`, typed by `PageProps<'/blog/[slug]'>` (no hand-written data type). Page and layout loaders run in parallel. `fyrqo sync` writes the ids to `.fyrqo/types/routes.d.ts`; the build fails when an id doesn't match its file.
 - Links: `href('/blog/[slug]', { slug })` from `fyrqo` checks the route and params. Query strings: `export const search = s.object({ … })` (from `fyrqo/openapi`) types `ctx.search` and `props.search`.
 - `ctx` has `request`, `url`, `params`, `search`, `locals`, `platform`, `setHeader`, `kv`, `db`. With a route id, `params.slug` is a `string`; with plain `RequestContext` it is `string | undefined`.
+- Protect a section with `export function guard(ctx)` in its `+layout.tsx`: it runs before every page, action and endpoint below. Return `false` for a 403, or `throw redirect('/login')`. Don't compare `ctx.url.pathname` in `handle`: one page can have several addresses.
 - Short-circuit with `throw notFound()`, `throw error(403, 'msg')`, `throw redirect('/login')` (all from `fyrqo/server`).
 - `action` handles `<form method="post">` on the same page; its return value arrives as `form`. Works without JS.
 - `head`: an object or `({ data }) => ({ title, description, meta, links })`. Deeper levels replace `title` and `description`.
@@ -71,7 +72,10 @@ Route files in a folder under `src/routes` (`blog/[slug]`, `docs/[...path]`, `[[
 
 A top-level, capitalized component becomes an island (gets client JS) if it binds an `on*` event or
 `ref`, calls `signal`, `computed`, `effect`, `onMount`, `onCleanup` or `useStore` (imported from
-`fyrqo` / `fyrqo/store`), or contains `'use island'`. Everything else is static HTML (0 KB).
+`fyrqo` / `fyrqo/store`) or an imported `use…` hook that does, or contains `'use island'`. An imported
+hook alone never makes a page or layout an island (the build warns), because its loader data would go
+to the browser. So declare them in `+page.tsx` and `+layout.tsx`: a component of another file that is
+exported there can be an island, and then gets all loader data. Everything else is static HTML (0 KB).
 
 - When it loads: `client:visible` (default), `client:idle`, `client:load`, `client:interaction`, e.g. `<Search client:idle />`.
 - Island props are serialized to JSON in the HTML: pass strings, numbers, booleans, null, arrays and plain objects. Functions are dropped and static children stay in the HTML; `Map`/`Set` arrive as `{}`. Never pass secrets.
@@ -98,7 +102,7 @@ export function Ticker() {
 - A component runs **once**; there is no re-render. Reactivity comes from reading `.value` inside JSX, `computed` or `effect`.
 - Inside `effect`, register teardown with `onCleanup(fn)`. Also: `batch`, `untrack`, `sig.peek()`.
 - The component body and `effect` also run during server rendering: touch `window`, `document`, `localStorage` only in `onMount`.
-- Lists: `<For each={items.value}>{(item) => <li>{item.name}</li>}</For>` (no `key`). Conditions: `<Show when={x.value} fallback={…}>` or `{cond && …}`.
+- Lists: `<For each={items.value}>{(item) => <li>{item.name}</li>}</For>`: a row follows its object. For data that is fetched again, give the list a key: `<For each={items.value} key={(item) => item.id}>{(item) => <li>{item().name}</li>}</For>`. Conditions: `<Show when={x.value} fallback={…}>` or `{cond && …}`.
 - Do not destructure props if they must stay reactive: read `props.count` where you use it.
 
 ## JSX differences from React
@@ -124,7 +128,7 @@ Explicit `portable: false` prevents selecting Rust. See https://www.fyrqo.com/do
 
 ## Common mistakes
 
-- Writing React: `useState`/`useEffect`, `onChange` for typing, `onDoubleClick`, `key` props, `dangerouslySetInnerHTML`. Prefer `<For>` over `.map` for lists.
+- Writing React: `useState`/`useEffect`, `onChange` for typing, `onDoubleClick`, a `key` on the row, `dangerouslySetInnerHTML`. Prefer `<For>` over `.map` for lists.
 - Reading `window`/`document`/`localStorage` in a component body or `effect`: they run on the server too. Use `onMount`.
 - Passing callbacks, nested islands or conditional child slots into an island.
 - Fetching page data in an island with `fetch` + `effect` instead of a `loader` (use `resource()` from `fyrqo/store` for client-side data).
