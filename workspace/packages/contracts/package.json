@@ -12,6 +12,6 @@
     }
   },
   "dependencies": {
-    "fyrqo": "^0.22.0"
+    "fyrqo": "^0.22.1"
   }
 }
