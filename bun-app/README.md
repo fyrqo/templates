@@ -24,5 +24,5 @@ to add a route. See [the guide](https://www.fyrqo.com/docs/quick-start) and
 
 - single, app-api. Use contracts for API types (fyrqo).
 - API example at /api/hello in dev.
-- Adapter: Bun server (`fyrqo/adapters/bun`, the default). `bun run build` writes `dist/index.js`; run it with `bun dist/index.js`.
+- Adapter: Bun server (`fyrqo/adapters/bun`, the default). `bun run build` writes `dist/index.js`; run it with `bunx fyrqo start`, or `NODE_ENV=production bun dist/index.js`.
 - Backend: TypeScript (`backend.runtime` `ts`, the default).
