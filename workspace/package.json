@@ -15,7 +15,7 @@
     "build": "bun run sync && bun run --cwd apps/api build && bun run --cwd apps/web build"
   },
   "devDependencies": {
-    "fyrqo": "^0.24.0",
+    "fyrqo": "^0.24.1",
     "@biomejs/biome": "^2.6.11",
     "typescript": "^7.1.2",
     "@types/bun": "^1.5.0"
