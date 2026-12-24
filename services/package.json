@@ -12,7 +12,7 @@
     "lint": "biome lint ."
   },
   "dependencies": {
-    "fyrqo": "^0.23.1"
+    "fyrqo": "^0.24.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
