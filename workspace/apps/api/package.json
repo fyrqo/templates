@@ -12,11 +12,11 @@
     "lint": "biome lint ."
   },
   "dependencies": {
-    "fyrqo": "^0.31.0",
+    "fyrqo": "^0.32.0",
     "@workspace/contracts": "workspace:*"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "typescript": "^7.1.2",
     "@types/bun": "^1.5.0"
   }
