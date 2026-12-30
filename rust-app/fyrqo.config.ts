@@ -10,7 +10,7 @@ export default defineConfig({
   // The strictest headers: a CSP with Trusted Types, Subresource Integrity, no framing. See /docs/security.
   plugins: [securityHeaders({ preset: 'strict' })],
   adapter: rustAdapter(),
-  // Dev runs the TS; `fyrqo build` compiles pages, loaders and endpoints to Rust.
+  // Pages, loaders and endpoints compile to Rust. In dev the TypeScript answers until that is ready.
   backend: { runtime: 'rust' },
   create: {"types":"contracts","schema":"fyrqo","apiDir":"api"},
 })

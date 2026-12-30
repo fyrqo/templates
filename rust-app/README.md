@@ -25,5 +25,5 @@ to add a route. See [the guide](https://www.fyrqo.com/docs/quick-start) and
 - single, app-api. Use contracts for API types (fyrqo).
 - API example at /api/hello in dev.
 - Adapter: Rust (`fyrqo/adapters/rust`). `bun run build` writes one native binary, `dist/server/app`, plus a `Dockerfile`.
-- Backend: Rust (`backend: { runtime: 'rust' }`). You still write TypeScript: `bun run dev` runs it on Bun, and `bun run build` compiles pages, layouts, loaders, actions and endpoints to Rust (needs cargo). Server-side code must stay portable (see below).
+- Backend: Rust (`backend: { runtime: 'rust' }`). You still write TypeScript. After a save `bun run dev` answers with it at once, and with the Rust server when that is compiled (needs cargo; `bunx fyrqo dev --runtime ts` stays with Bun). `bun run build` compiles pages, layouts, loaders, actions and endpoints to Rust and lists what stays JavaScript.
 - `server/` is a Rust crate. Functions marked `#[fyrqo::export]` in `server/src/lib.rs` are imported in TS from `'rust:rust_app_server'` (types: `.fyrqo/types/rust.d.ts`, written by `fyrqo sync`).
